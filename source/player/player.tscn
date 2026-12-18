@@ -105,8 +105,11 @@ rotation = 1.5708
 shape = SubResource("RectangleShape2D_xevw3")
 
 [node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
-path_desired_distance = 1.0
-path_max_distance = 200.0
+path_desired_distance = 2.0
+target_desired_distance = 20.0
+path_max_distance = 400.0
+radius = 20.0
+max_speed = 200.0
 
 [node name="player_area" type="Area2D" parent="."]
 collision_layer = 2

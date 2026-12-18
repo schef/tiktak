@@ -22,6 +22,15 @@ func _process(delta):
 
 func _on_mouse_entered():
 	button_sound.play(0.16)
+
+func _play_fly_by(stream: AudioStream) -> void:
+	$AudioStreamPlayerFlyBy.stream = stream
+	$AudioStreamPlayerFlyBy.play()
 	
 func _on_mouse_pressed():
-		SceneTransition.change_scene_to_file("res://source/levels/level_first.tscn")
+	# Stop Web audio samples while their players are still in the scene tree.
+	$AudioStreamPlayerBackground.stop()
+	$AudioStreamPlayerFlyBy.stop()
+	button_sound.stop()
+	animation.stop()
+	SceneTransition.change_scene_to_file("res://source/levels/level_first.tscn")

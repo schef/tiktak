@@ -9,7 +9,7 @@ const ANIM := {
 }
 
 
-const SPEED: int = 500   
+const SPEED: int = 1000
 	
 func set_destination(destination: Vector2):
 	agent.set_target_position(destination)

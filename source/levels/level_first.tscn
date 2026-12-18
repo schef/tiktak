@@ -1,95 +1,111 @@
-[gd_scene load_steps=14 format=3 uid="uid://gf25utx8386y"]
+[gd_scene load_steps=22 format=3 uid="uid://gf25utx8386y"]
 
 [ext_resource type="Script" path="res://source/levels/level_first.gd" id="1_ga5ux"]
-[ext_resource type="Texture2D" uid="uid://cabtlm45lvr08" path="res://source/levels/room_first.png" id="2_5yhv5"]
+[ext_resource type="Texture2D" path="res://source/levels/room_first_opening.png" id="2_5yhv5"]
 [ext_resource type="PackedScene" uid="uid://dd40ewplf1p1q" path="res://source/player/player.tscn" id="2_bd6gd"]
 [ext_resource type="Theme" uid="uid://b1rigvu0e7qkb" path="res://source/levels/text_layer.tres" id="3_j85e6"]
 [ext_resource type="PackedScene" uid="uid://ie5xqsqjqefd" path="res://source/thing/red_wall_button/red_wall_button.tscn" id="4_lev8n"]
 [ext_resource type="PackedScene" uid="uid://xyuww01slc2q" path="res://source/thing/sphere_table/sphere_table.tscn" id="4_pjq6v"]
 [ext_resource type="Script" path="res://source/thing/red_wall_button/red_wall_button.gd" id="5_ttd0b"]
-[ext_resource type="PackedScene" uid="uid://bljiwv4hkfsnd" path="res://source/thing/space_ship_portal_door/space_ship_portal_door.tscn" id="6_ktoqa"]
+[ext_resource type="PackedScene" path="res://source/levels/room_first_door.tscn" id="6_ktoqa"]
 [ext_resource type="AudioStream" uid="uid://d1lmdau3nhqku" path="res://resources/soundtrack/level_1/level_1_background.ogg" id="9_t62sf"]
+[ext_resource type="Texture2D" path="res://source/levels/room_first_unrevealed.png" id="10_unrevealed"]
+[ext_resource type="PackedScene" path="res://source/levels/left_wall_button.tscn" id="11_left_button"]
+[ext_resource type="Shader" path="res://source/levels/glasses_view.gdshader" id="12_glasses_view"]
+[ext_resource type="Texture2D" path="res://source/thing/sphere_table/glasses_materializing.png" id="13_glasses_icon"]
+[ext_resource type="Shader" path="res://source/levels/glasses_reveal.gdshader" id="14_glasses_reveal"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1abaj"]
-atlas = ExtResource("2_5yhv5")
-region = Rect2(0, 0, 320, 200)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glasses_reveal"]
+resource_local_to_scene = true
+shader = ExtResource("14_glasses_reveal")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glasses_icon"]
+atlas = ExtResource("13_glasses_icon")
+region = Rect2(66, 0, 11, 3)
 filter_clip = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_glasses_normal"]
+bg_color = Color(0.45, 0.5, 0.6, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.35, 0.55, 0.75)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_glasses_hover"]
+bg_color = Color(0.6, 0.6, 0.75, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.6, 0.95, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_glasses_worn"]
+bg_color = Color(0.55, 0.4, 0.75, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8, 0.65, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+anti_aliasing = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glasses"]
+resource_local_to_scene = true
+shader = ExtResource("12_glasses_view")
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_7sh63"]
 vertices = PackedVector2Array(210, 178, 221, 159, 248, 158, 266, 158, 312, 171, 243, 154, 221, 146, 312, 143, 271, 155, 265, 150, 102, 145, 102, 159, 94, 178, 77, 154, 91, 137, 7, 171, 7, 144, 54, 158, 198, 136, 249, 150, 162, 142, 71, 150, 55, 150, 49, 154, 162, 161, 72, 158)
 polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3, 4), PackedInt32Array(5, 2, 1, 6), PackedInt32Array(7, 4, 8, 9), PackedInt32Array(10, 11, 12, 13, 14), PackedInt32Array(12, 15, 16, 17), PackedInt32Array(18, 7, 9, 19), PackedInt32Array(18, 19, 5, 6), PackedInt32Array(18, 6, 20, 14), PackedInt32Array(14, 20, 10), PackedInt32Array(14, 13, 21), PackedInt32Array(16, 14, 21, 22), PackedInt32Array(16, 22, 23), PackedInt32Array(3, 8, 4), PackedInt32Array(24, 1, 0, 12), PackedInt32Array(11, 24, 12), PackedInt32Array(25, 13, 12), PackedInt32Array(17, 25, 12), PackedInt32Array(17, 16, 23)])
 outlines = Array[PackedVector2Array]([PackedVector2Array(7, 144, 91, 137, 198, 136, 312, 143, 312, 171, 210, 178, 94, 178, 7, 171), PackedVector2Array(102, 159, 162, 161, 221, 159, 221, 146, 162, 142, 102, 145), PackedVector2Array(55, 150, 71, 150, 77, 154, 72, 158, 54, 158, 49, 154), PackedVector2Array(243, 154, 249, 150, 265, 150, 271, 155, 266, 158, 248, 158)])
 
-[sub_resource type="Animation" id="Animation_ov28y"]
-length = 0.1
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("TextureRect:visible")
-tracks/0/interp = 1
-tracks/0/loop_wrap = false
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [true]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("TextureRect:texture")
-tracks/1/interp = 1
-tracks/1/loop_wrap = false
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [SubResource("AtlasTexture_1abaj")]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_md8xu"]
-_data = {
-"default": SubResource("Animation_ov28y")
-}
-
 [node name="Node2D" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_ga5ux")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="UnrevealedRoom" type="Sprite2D" parent="."]
+z_index = -2
 texture_filter = 1
-offset_right = 40.0
-offset_bottom = 40.0
-scale = Vector2(0.5, 0.5)
-texture = SubResource("AtlasTexture_1abaj")
-stretch_mode = 2
-metadata/_aseprite_wizard_config_ = {
-"layer": "",
-"o_ex_p": "",
-"o_folder": "",
-"o_name": "",
-"only_visible": false,
-"op_exp": false,
-"player": "AnimationPlayer",
-"source": "res://resources/art/room_first/room_first.aseprite"
-}
+texture = ExtResource("10_unrevealed")
+centered = false
+
+[node name="RoomArtwork" type="Sprite2D" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_glasses_reveal")
+z_index = -2
+texture_filter = 1
+texture = ExtResource("2_5yhv5")
+centered = false
+hframes = 8
+vframes = 7
 
 [node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
-scale = Vector2(0.5, 0.5)
 navigation_polygon = SubResource("NavigationPolygon_7sh63")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 103
 
 [node name="Label" type="Label" parent="CanvasLayer"]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -74.0
+visible = false
+anchor_right = 1.0
+offset_left = 32.0
 offset_top = 6.0
-offset_right = 74.0
-offset_bottom = 17.0
-grow_horizontal = 2
+offset_right = -32.0
+offset_bottom = 24.0
+mouse_filter = 2
 theme = ExtResource("3_j85e6")
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -98,37 +114,73 @@ autowrap_mode = 1
 [node name="Player" parent="." instance=ExtResource("2_bd6gd")]
 unique_name_in_owner = true
 y_sort_enabled = true
-position = Vector2(78, 74)
+position = Vector2(156, 148)
+scale = Vector2(2, 2)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 limit_left = 0
 limit_top = 0
-limit_right = 160
-limit_bottom = 90
+limit_right = 320
+limit_bottom = 200
 
 [node name="Things" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="SphereTable" parent="Things" instance=ExtResource("4_pjq6v")]
 y_sort_enabled = true
-position = Vector2(32, 78)
-scale = Vector2(0.5, 0.5)
+position = Vector2(64, 154)
 
 [node name="RedWallButton" parent="Things" instance=ExtResource("4_lev8n")]
 y_sort_enabled = true
-position = Vector2(134, 50)
-scale = Vector2(0.5, 0.5)
+position = Vector2(272, 98)
 script = ExtResource("5_ttd0b")
 
-[node name="SpaceShipPortalDoor" parent="Things" instance=ExtResource("6_ktoqa")]
-y_sort_enabled = true
-position = Vector2(83, 63)
-scale = Vector2(0.5, 0.5)
+[node name="Sprite2D" parent="Things/RedWallButton" index="0"]
+modulate = Color(1, 1, 1, 0)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_md8xu")
-}
+[node name="SpaceShipPortalDoor" parent="Things" instance=ExtResource("6_ktoqa")]
+
+[node name="LeftWallButton" parent="Things" instance=ExtResource("11_left_button")]
+position = Vector2(48, 98)
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("9_t62sf")
+
+[node name="GlassesView" type="CanvasLayer" parent="."]
+visible = false
+layer = 101
+
+[node name="Tint" type="ColorRect" parent="GlassesView"]
+material = SubResource("ShaderMaterial_glasses")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GlassesControls" type="CanvasLayer" parent="."]
+layer = 102
+
+[node name="GlassesToggle" type="Button" parent="GlassesControls"]
+visible = false
+texture_filter = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -32.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 24.0
+grow_horizontal = 0
+theme_override_constants/icon_max_width = 22
+theme_override_styles/normal = SubResource("StyleBox_glasses_normal")
+theme_override_styles/hover = SubResource("StyleBox_glasses_hover")
+theme_override_styles/pressed = SubResource("StyleBox_glasses_worn")
+theme_override_styles/hover_pressed = SubResource("StyleBox_glasses_worn")
+theme_override_styles/disabled = SubResource("StyleBox_glasses_normal")
+toggle_mode = true
+icon = SubResource("AtlasTexture_glasses_icon")
+icon_alignment = 1
+expand_icon = true
+
+[editable path="Things/RedWallButton"]

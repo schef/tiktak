@@ -1,8 +1,10 @@
-[gd_scene load_steps=9 format=3 uid="uid://xyuww01slc2q"]
+[gd_scene load_steps=13 format=3 uid="uid://xyuww01slc2q"]
 
 [ext_resource type="Script" path="res://source/thing/sphere_table/sphere_table.gd" id="1_wnsyp"]
 [ext_resource type="Texture2D" uid="uid://biu1nd3kyxo1f" path="res://source/thing/sphere_table/stol_1_animacija.png" id="2_vhrx2"]
 [ext_resource type="AudioStream" uid="uid://bvdgu1uvu6log" path="res://resources/soundtrack/level_1/izlaz_iz_poda_stol.wav" id="3_rhr66"]
+[ext_resource type="Texture2D" path="res://source/thing/sphere_table/table_empty.png" id="4_table"]
+[ext_resource type="Texture2D" path="res://source/thing/sphere_table/glasses_materializing.png" id="5_glasses"]
 
 [sub_resource type="Animation" id="Animation_l6yvo"]
 resource_name = "hidden"
@@ -39,11 +41,39 @@ tracks/0/keys = {
 "values": [3, 4, 2, 1, 3, 4, 2, 1, 3, 4, 3, 4]
 }
 
+[sub_resource type="Animation" id="Animation_materializing"]
+resource_name = "materializing"
+length = 1.25
+tracks/0/type = "value"
+tracks/0/path = NodePath("GlassesSprite:frame")
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8, 1, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5, 6]
+}
+
+[sub_resource type="Animation" id="Animation_table"]
+resource_name = "table"
+length = 5.62
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("TableSprite:frame")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5, 6]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_yotw4"]
 _data = {
 "hidden": SubResource("Animation_l6yvo"),
 "lifting": SubResource("Animation_v40gt"),
-"loop": SubResource("Animation_trr5x")
+"loop": SubResource("Animation_trr5x"),
+"materializing": SubResource("Animation_materializing"),
+"table": SubResource("Animation_table")
 }
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_67prb"]
@@ -74,6 +104,21 @@ metadata/_aseprite_wizard_config_ = {
 libraries = {
 "": SubResource("AnimationLibrary_yotw4")
 }
+
+[node name="TableSprite" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+position = Vector2(0, -21)
+texture = ExtResource("4_table")
+hframes = 7
+
+[node name="GlassesSprite" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+position = Vector2(-5, -33)
+texture = ExtResource("5_glasses")
+centered = false
+hframes = 7
 
 [node name="PlayerDetectArea" type="Area2D" parent="."]
 collision_mask = 2

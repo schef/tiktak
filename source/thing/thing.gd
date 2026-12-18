@@ -24,10 +24,27 @@ func _ready():
 func _process(_delta):
 	pass
 
-func _input(event):
+func _unhandled_input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
-		mouse_clicked = mouse_entered
+		mouse_clicked = _pointer_hits_area(event)
 		_check_animation()
+
+func _pointer_hits_area(event: InputEventMouseButton) -> bool:
+	if not player_detect_area.input_pickable or not player_detect_area.is_visible_in_tree():
+		return false
+	var shape := CircleShape2D.new()
+	# Touch needs a small forgiving margin around the low-resolution artwork.
+	shape.radius = 6.0 if event.device == TouchMouse.VIRTUAL_MOUSE_DEVICE else 0.01
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform.origin = get_canvas_transform().affine_inverse() * event.position
+	query.collision_mask = player_detect_area.collision_layer
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	for hit in get_world_2d().direct_space_state.intersect_shape(query):
+		if hit.collider == player_detect_area:
+			return true
+	return false
 
 func _on_area2d_mouse_entered():
 	mouse_entered = true
@@ -48,6 +65,7 @@ func _on_area2d_body_exited(area2d: Area2D):
 
 func _check_animation():
 	if mouse_clicked and player_entered:
+		mouse_clicked = false
 		self.emit_signal("on_mouse_clicked", self)
 
 func _on_animation_player_animation_finished(anim_name: String):

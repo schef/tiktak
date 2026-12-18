@@ -1,0 +1,52 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://source/thing/red_wall_button/red_wall_button.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://source/levels/room_left_button.png" id="2_art"]
+
+[sub_resource type="Animation" id="Animation_off"]
+resource_name = "off"
+length = 0.1
+loop_mode = 1
+
+[sub_resource type="Animation" id="Animation_on"]
+resource_name = "on"
+length = 0.1
+loop_mode = 1
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_button"]
+_data = {
+"off": SubResource("Animation_off"),
+"on": SubResource("Animation_on")
+}
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_button"]
+radius = 7.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_approach"]
+radius = 6.0
+height = 66.0
+
+[node name="LeftWallButton" type="Node2D"]
+visible = false
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_art")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_button")
+}
+
+[node name="PlayerDetectArea" type="Area2D" parent="."]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerDetectArea"]
+shape = SubResource("CircleShape2D_button")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="PlayerDetectArea"]
+position = Vector2(0, 25)
+shape = SubResource("CapsuleShape2D_approach")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]

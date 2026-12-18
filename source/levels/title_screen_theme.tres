@@ -15,10 +15,10 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qvr04"]
-content_margin_left = 3.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
 bg_color = Color(0.254902, 0.286275, 0.352941, 0.470588)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
@@ -27,10 +27,10 @@ corner_radius_bottom_left = 4
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_svy4n"]
-content_margin_left = 5.0
-content_margin_top = 2.0
-content_margin_right = 4.0
-content_margin_bottom = 2.0
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
 bg_color = Color(0.0666667, 0.0784314, 0.105882, 0.588235)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
@@ -39,10 +39,10 @@ corner_radius_bottom_left = 4
 shadow_color = Color(0, 0, 0, 0.705882)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ydxf4"]
-content_margin_left = 3.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
 bg_color = Color(0, 0, 0, 0.470588)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
@@ -53,7 +53,7 @@ anti_aliasing = false
 
 [resource]
 default_font = ExtResource("1_x3u20")
-default_font_size = 5
+default_font_size = 10
 Button/styles/focus = SubResource("StyleBoxFlat_f7rrv")
 Button/styles/hover = SubResource("StyleBoxFlat_qvr04")
 Button/styles/normal = SubResource("StyleBoxFlat_svy4n")

@@ -5,10 +5,115 @@ In between a spaceship that simulates rooms from both periods to solve the puzzl
 Few years ago...in a place so close to yours.
 
 
-## Running AGS v.3.6.0.35 - Beta 15 using wine
-Download the binary [here](https://github.com/adventuregamestudio/ags/releases/tag/v.3.6.0.35)
-- i have wine-7.16 (Staging)
-- run `WINEARCH=win32 winecfg` (install mono and gecko when prompt)
-- run `winetricks -q vcrun2015 dotnet46`
-- run `wine AGS-3.6.0.35-Beta15.exe` and install all stuff but you could ignore microsoft visual c++
-- run `wine ~/.wine/drive_c/Program\ Files/Adventure\ Game\ Studio\ 3.6.0/AGSEditor.exe`
+## Running with Godot 4.8
+
+Use the standard (non-.NET) edition of [Godot 4.8 stable](https://github.com/godotengine/godot/releases/tag/4.8-stable).
+
+1. Import `project.godot` in Godot's project manager.
+2. Open the project and wait for assets to finish importing.
+3. Press **F6** to run the current scene or **F5** to launch the game from the title screen.
+
+From the repository directory, you can also run:
+
+```sh
+godot --editor --path .
+godot --path .
+```
+
+The bundled AsepriteWizard plugin supports the artwork workflow. Aseprite is only needed when importing or updating Aseprite source artwork.
+
+The game renders at **320×200**, using nearest-neighbor filtering and integer
+scaling with letterboxing. The first room displays its artwork at native pixel
+resolution, including the complete floor. The original 160×90 title artwork is
+centered at 2× scale within the new viewport.
+
+## Web version
+
+Play at **https://pitfarcenim.scifidelityorchestra.com/tiktak/**.
+Click **New Game**, then click to move and interact with objects. Browser audio
+starts after the first click.
+
+On a touchscreen, controls work like a trackpad: drag anywhere to move the
+visible cursor, lift your finger to reposition it, and tap anywhere to click
+at the cursor. Dragging alone does not click. This works in the title menu and
+the room; a physical mouse continues to use normal pointing.
+The small crosshair fades away when idle and reappears at the same position
+when you touch the screen again.
+Small finger wobble during a tap leaves the cursor in place. A stationary
+press clicks on release, and small objects have a forgiving touch hit margin.
+
+Install Godot 4.8's matching export templates, then build from the repository:
+
+```sh
+mkdir -p export/web
+godot --headless --path . --export-release Web export/web/index.html
+```
+
+The Web preset uses single-threaded WebAssembly and a web-only Compatibility
+renderer override. Serve the complete `export/web/` directory over HTTPS (or
+localhost for development); opening `index.html` directly does not work.
+
+The deployed files are on `schef@10.9.0.1` in
+`~/projects/http_server_files/tiktak/`, served by the existing `http_server`
+container. The `sidecar_nginx_proxy` routes `/tiktak/` to that directory through
+port 8080, with `/tiktak/` mapped explicitly to `index.html`. The persistent
+route configuration is `/etc/nginx/vhost.d/pitfarcenim.scifidelityorchestra.com`
+inside the proxy container. Four Vocals uses its separate `/four-vocals/` route.
+
+Run the touch-input regression checks with:
+
+```sh
+godot --headless --path . --script tests/touch_mouse.gd
+godot --headless --path . --script tests/button_click.gd
+godot --headless --path . --script tests/level_progression.gd
+godot --headless --path . --script tests/resolution.gd
+```
+
+## First-room artwork
+
+`resources/art/room_first/room_first_remaster-Recovered.gif` is the supplied
+56-frame room animation. `source/levels/room_first_opening.png` is its compact
+320×200-per-frame sprite sheet. To regenerate it, install Pillow and run:
+
+```sh
+python scripts/import_room_animation.py
+```
+
+The conversion removes the baked-in left button from every room frame and
+creates a separate button sprite, plus an initial room image with no symbols
+or door outline.
+`source/levels/room_first_door.tscn` preserves the GIF's 8.38-second timeline,
+starts the door sound at 4.36 seconds, and holds the last frame when finished.
+The puzzle proceeds in order:
+
+1. Press the right button to raise the sphere.
+2. Click the raised sphere to turn it into a floating table with materializing glasses.
+3. Pick up the glasses to reveal the wall symbols, closed door, and left button.
+   The glasses rise from the bottom into place over 0.9 seconds. The violet tint
+   stays inside the moving lens; the uncovered scene keeps its original colors.
+   The rounded purple rim and corner reflections move with the lens. Symbols,
+   the door, and the left button are revealed only where the lens covers them,
+   in both animation directions. Controls become usable once the glasses settle.
+   The center stays undistorted.
+4. Press the newly revealed left button to play the door-opening sequence once.
+
+After collecting the glasses, a persistent glasses icon in the upper-right
+corner lets you take them off and put them back on. Removing them lowers the
+lens and hides the glasses-only details; putting them on raises it again.
+The icon stays above the lens effect and accepts mouse clicks or trackpad-style
+touch taps. Toggling glasses does not move the player or reset puzzle progress,
+including a door animation already in progress.
+Hovering the icon shows "Put glasses on" or "Take glasses off" in the existing
+top description bar; animation status uses the same bar and pixel font. Its
+dark translucent background and text render above the lens effect, leaving
+room for the icon and staying untinted.
+
+`resources/art/goggles/Stol_googles.gif` and
+`resources/art/goggles/googles_materijalizacija_v4.gif` supply the table loop and
+glasses effect. Regenerate their native-resolution sprite sheets with
+`python scripts/import_goggles.py` (Pillow required). The converter also makes
+an empty-table variant for before the glasses appear and after they are collected.
+
+If source animations change, update the scenes' frame grids and animation keys
+to match the converters' printed timings. Restarting the level resets the puzzle
+and removes the lens tint.
