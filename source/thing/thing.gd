@@ -8,6 +8,10 @@ extends Node2D
 signal on_mouse_over
 signal on_mouse_clicked
 signal on_animation_finished
+signal on_interaction_requested(thing: Thing)
+
+@export var use_approach_point := false
+@export var approach_offset := Vector2.ZERO
 
 var description = "Description"
 var mouse_clicked = false
@@ -27,7 +31,14 @@ func _process(_delta):
 func _unhandled_input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
 		mouse_clicked = _pointer_hits_area(event)
-		_check_animation()
+		if mouse_clicked and use_approach_point:
+			on_interaction_requested.emit(self)
+			get_viewport().set_input_as_handled()
+		else:
+			_check_animation()
+
+func get_interaction_position() -> Vector2:
+	return to_global(approach_offset)
 
 func _pointer_hits_area(event: InputEventMouseButton) -> bool:
 	if not player_detect_area.input_pickable or not player_detect_area.is_visible_in_tree():
@@ -64,7 +75,11 @@ func _on_area2d_body_exited(area2d: Area2D):
 		player_entered = false
 
 func _check_animation():
-	if mouse_clicked and player_entered:
+	if mouse_clicked and player_entered and not use_approach_point:
+		complete_interaction()
+
+func complete_interaction() -> void:
+	if mouse_clicked:
 		mouse_clicked = false
 		self.emit_signal("on_mouse_clicked", self)
 

@@ -28,6 +28,7 @@ func _play_fly_by(stream: AudioStream) -> void:
 	$AudioStreamPlayerFlyBy.play()
 	
 func _on_mouse_pressed():
+	ThingState.reset()
 	# Stop Web audio samples while their players are still in the scene tree.
 	$AudioStreamPlayerBackground.stop()
 	$AudioStreamPlayerFlyBy.stop()

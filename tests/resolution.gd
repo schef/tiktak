@@ -12,6 +12,7 @@ func _run() -> void:
 	await scene_changed
 	await create_timer(0.1).timeout
 	_check(root.get_visible_rect().size == Vector2(320, 200), "Game viewport must be 320x200")
+	_check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS, "Game must render its logical layout at window resolution")
 	var original_window_size := root.size
 	root.size = Vector2i(1280, 720)
 	await process_frame
@@ -49,7 +50,12 @@ func _run() -> void:
 	_check(current_scene.get_node("NavigationRegion2D").global_scale == Vector2.ONE, "Navigation must match native room coordinates")
 	_check(current_scene.get_node("Things/RedWallButton").global_position == Vector2(272, 98), "Button hotspot must match the artwork")
 	_check(current_scene.get_node("Things/LeftWallButton").global_position == Vector2(48, 98), "Revealed left button must be symmetric to the right button")
-	_check(current_scene.get_node("Player").global_scale == Vector2(2, 2), "Player must retain its proportions relative to the room")
+	var sphere = current_scene.get_node("Things/SphereTable")
+	for sprite_name in ["Sprite2D", "TableSprite"]:
+		var sprite: Sprite2D = sphere.get_node(sprite_name)
+		var base_corner := sprite.get_rect().position + Vector2(0, 38)
+		_check(sprite.to_global(base_corner) == Vector2(51, 152), "Sphere and table bases must align with the room's floor opening")
+	_check(current_scene.get_node("Player").global_scale == Vector2.ONE, "Prepared Jekic sprites must render without additional scaling")
 	current_scene.get_node("AudioStreamPlayer").stop()
 	await process_frame
 	print("Resolution checks: ", failures, " failures")

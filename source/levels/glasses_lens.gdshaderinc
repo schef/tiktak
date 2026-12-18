@@ -1,4 +1,7 @@
 // Shared by the lens effect and the artwork that is visible through it.
+// Lens geometry uses logical game coordinates even when rendering at window resolution.
+const vec2 GLASSES_DESIGN_SIZE = vec2(320.0, 200.0);
+
 uniform float corner_radius : hint_range(8.0, 40.0) = 24.0;
 uniform float wear_progress : hint_range(0.0, 1.0) = 0.0;
 

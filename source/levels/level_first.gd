@@ -1,15 +1,10 @@
-extends Node2D
-@onready var player: Player = %Player
-@onready var label: Label = $CanvasLayer/Label
+extends "res://source/levels/adventure_room.gd"
 
 @onready var door: Thing = $Things/SpaceShipPortalDoor
 @onready var button: Thing = $Things/RedWallButton
 @onready var left_button: Thing = $Things/LeftWallButton
 @onready var sphere_table: SphereTable = $Things/SphereTable
-@onready var background_player = $AudioStreamPlayer
-@onready var glasses_material: ShaderMaterial = $GlassesView/Tint.material
 @onready var reveal_material: ShaderMaterial = $RoomArtwork.material
-@onready var glasses_toggle: Button = $GlassesControls/GlassesToggle
 
 enum Stage {
 	INITIAL,
@@ -24,71 +19,47 @@ enum Stage {
 }
 
 var stage := Stage.INITIAL
-var glasses_owned := false
-var glasses_worn := false
-var _glasses_tween: Tween
-var _glasses_icon_hovered := false
 
-func _ready():
+func _ready() -> void:
+	door.opening_motion_changed.connect(player.set_door_reaction)
 	door.get_node("Sprite2D").material = reveal_material
 	left_button.get_node("Sprite2D").material = reveal_material
-	glasses_toggle.pressed.connect(_on_glasses_toggle_pressed)
-	glasses_toggle.mouse_entered.connect(_on_glasses_icon_mouse_entered)
-	glasses_toggle.mouse_exited.connect(_on_glasses_icon_mouse_exited)
-	var things = $Things.get_children()
-	for thing in things:
-		if thing is Thing:
-			thing.on_mouse_over.connect(_on_mouse_over)
-			thing.on_mouse_clicked.connect(_on_mouse_clicked)
-			thing.on_animation_finished.connect(_on_animation_finished)
-	_load_scene()
-	background_player.play()
+	super._ready()
+	if ThingState.first_level["door_opened"]:
+		_restore_completed_room()
 
-func _process(_delta):
-	pass
+func _can_use_exit() -> bool:
+	return stage == Stage.COMPLETE and glasses_worn and super._can_use_exit()
 
-func _unhandled_input(event):
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		player.set_destination(get_canvas_transform().affine_inverse() * event.position)
+func _save_room_state() -> void:
+	super._save_room_state()
+	ThingState.first_level["door_opened"] = stage == Stage.COMPLETE
 
-func _on_mouse_over(description = ""):
-	if glasses_toggle.disabled:
-		description = "Putting glasses on" if glasses_toggle.button_pressed else "Taking glasses off"
-	elif _glasses_icon_hovered:
-		description = "Take glasses off" if glasses_worn else "Put glasses on"
-	label.text = description
-	label.visible = not description.is_empty()
+func _restore_completed_room() -> void:
+	stage = Stage.COMPLETE
+	button.ton()
+	left_button.ton()
+	sphere_table.show()
+	sphere_table.materialize_glasses()
+	sphere_table.show_glasses()
+	sphere_table.collect_glasses()
+	sphere_table.animation.advance(0)
+	door.topened()
+	door.description = exit_description
+	door.animation.advance(0)
+	_restore_glasses(true, ThingState.glasses_worn)
 
-func _on_glasses_icon_mouse_entered() -> void:
-	_glasses_icon_hovered = true
-	_on_mouse_over()
-
-func _on_glasses_icon_mouse_exited() -> void:
-	_glasses_icon_hovered = false
-	_on_mouse_over()
-
-func _load_scene():
-	if _glasses_tween:
-		_glasses_tween.kill()
-	glasses_owned = false
-	glasses_worn = false
-	_glasses_icon_hovered = false
-	glasses_toggle.hide()
-	glasses_toggle.disabled = false
-	glasses_toggle.set_pressed_no_signal(false)
+func _load_scene() -> void:
+	player.set_door_reaction(false)
 	stage = Stage.INITIAL
 	button.toff()
 	left_button.toff()
 	left_button.hide()
 	door.thidden()
 	sphere_table.thidden()
-	$RoomArtwork.hide()
-	$UnrevealedRoom.show()
-	$GlassesView.hide()
-	_set_glasses_progress(0.0)
-	_on_mouse_over()
+	_reset_glasses()
 
-func _on_mouse_clicked(thing):
+func _on_mouse_clicked(thing) -> void:
 	match stage:
 		Stage.INITIAL:
 			if thing == button:
@@ -114,39 +85,14 @@ func _on_mouse_clicked(thing):
 	if thing != null and thing.is_visible_in_tree() and thing.mouse_entered:
 		_on_mouse_over(thing.description)
 
-func _on_glasses_toggle_pressed() -> void:
-	if not glasses_owned or glasses_toggle.disabled:
-		return
-	_animate_glasses(not glasses_worn)
-
-func _animate_glasses(wearing: bool) -> void:
-	$GlassesView.show()
-	glasses_toggle.disabled = true
-	glasses_toggle.set_pressed_no_signal(wearing)
-	left_button.mouse_clicked = false
-	_on_mouse_over()
-	_glasses_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	var start: float = glasses_material.get_shader_parameter("wear_progress")
-	_glasses_tween.tween_method(_set_glasses_progress, start, 1.0 if wearing else 0.0, 0.9)
-	_glasses_tween.tween_callback(_finish_glasses_change.bind(wearing))
-	_update_world_visibility()
-
 func _set_glasses_progress(progress: float) -> void:
-	glasses_material.set_shader_parameter("wear_progress", progress)
 	reveal_material.set_shader_parameter("wear_progress", progress)
 	reveal_material.set_shader_parameter("corner_radius", glasses_material.get_shader_parameter("corner_radius"))
-	_update_world_visibility()
+	super._set_glasses_progress(progress)
 
-func _finish_glasses_change(wearing: bool) -> void:
-	if not glasses_owned:
-		return
-	glasses_worn = wearing
+func _on_glasses_changed() -> void:
 	if stage == Stage.PUTTING_ON_GLASSES:
 		stage = Stage.REVEALED
-	$GlassesView.visible = wearing
-	glasses_toggle.disabled = false
-	_update_world_visibility()
-	_on_mouse_over()
 
 func _update_world_visibility() -> void:
 	var lens_visible: bool = glasses_owned and glasses_material.get_shader_parameter("wear_progress") > 0.0
@@ -159,7 +105,7 @@ func _update_world_visibility() -> void:
 	left_button.player_detect_area.input_pickable = can_interact
 	door.player_detect_area.input_pickable = can_interact
 
-func _on_animation_finished(thing, anim_name):
+func _on_animation_finished(thing, anim_name) -> void:
 	if thing == sphere_table:
 		if anim_name == sphere_table.ANIM.LIFTING and stage == Stage.SPHERE_RISING:
 			stage = Stage.SPHERE_READY
@@ -171,6 +117,9 @@ func _on_animation_finished(thing, anim_name):
 		if anim_name == door.ANIM.OPENING and stage == Stage.DOOR_OPENING:
 			stage = Stage.COMPLETE
 			door.topened()
+			door.description = exit_description
+			player.set_door_reaction(false)
 			_update_world_visibility()
+			_save_room_state()
 	if thing.is_visible_in_tree() and thing.mouse_entered:
 		_on_mouse_over(thing.description)

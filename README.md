@@ -22,10 +22,12 @@ godot --path .
 
 The bundled AsepriteWizard plugin supports the artwork workflow. Aseprite is only needed when importing or updating Aseprite source artwork.
 
-The game renders at **320×200**, using nearest-neighbor filtering and integer
-scaling with letterboxing. The first room displays its artwork at native pixel
-resolution, including the complete floor. The original 160×90 title artwork is
-centered at 2× scale within the new viewport.
+The game uses a **320×200 logical layout** with Godot's **Canvas Items** scaling.
+It renders at the full resolution of the fitted game area, rather than enlarging
+a 320×200 framebuffer. Nearest-neighbor filtering and integer scaling keep the
+background artwork pixelated, while the character can retain finer source detail.
+Letterboxing preserves the complete room. The original 160×90 title artwork is
+centered at 2× scale within the logical layout.
 
 ## Web version
 
@@ -67,6 +69,10 @@ godot --headless --path . --script tests/touch_mouse.gd
 godot --headless --path . --script tests/button_click.gd
 godot --headless --path . --script tests/level_progression.gd
 godot --headless --path . --script tests/resolution.gd
+godot --headless --path . --script tests/player_animation.gd
+godot --headless --path . --script tests/room_travel.gd
+godot --headless --path . --script tests/interaction_approach.gd
+python -B -m unittest discover -s tests -p test_character_assets.py
 ```
 
 ## First-room artwork
@@ -117,3 +123,51 @@ an empty-table variant for before the glasses appear and after they are collecte
 If source animations change, update the scenes' frame grids and animation keys
 to match the converters' printed timings. Restarting the level resets the puzzle
 and removes the lens tint.
+
+## Room travel
+
+After solving the first room, click the open portal to walk to its entrance and
+transition to the lift station. The character arrives beside the upper-right
+portal; clicking that portal walks back to it and returns to room one. The solved
+puzzle and current glasses state are retained during the round trip. **New Game**
+resets them.
+
+`source/levels/level_second.tscn` uses the supplied `LiftStation_DoorOpen.png`,
+framed to show both decks with navigation on the upper platform.
+The character uses a smaller base height of about 47 logical pixels in this room,
+with the same −10% to +10% perspective scaling across its floor. Shared character,
+HUD, glasses controls, and travel behavior live in `adventure_room.tscn` and
+`adventure_room.gd`. Door travel starts only after reaching the entrance; clicking
+elsewhere cancels a pending walk-to-door action.
+The table and wall buttons also have explicit close standing points. Jekic walks
+to the point and stops before interacting, rather than activating an object as
+soon as its broad detection area is entered. The table point is directly behind
+the floor opening, with his feet at (63, 147).
+
+## Character artwork
+
+Jekic uses `jekic_01.png` and `jekic_02.png` for idle, `jekic_03.png` for the door reaction, and the
+artist-edited, 20-frame `walk-clean-sheet.png` for a 20 FPS walk cycle. Originals are kept in
+`resources/art/jekic/`. Run `python scripts/import_character.py` (Pillow required)
+to regenerate the runtime sheets in `source/player/`.
+
+Idle frames are padded to the walk cycle's 80×128 canvas, and both animations
+retain that full source resolution. The sprite's base height is 70 logical pixels
+in the middle of the floor. Perspective scales it smoothly from 63 pixels at
+the back (feet at Y=136) to 77 pixels at the front (Y=178), keeping the feet
+anchored and preserving proportions. At normal desktop window sizes, Canvas Items
+rendering provides enough output pixels to keep the original facial and limb
+detail instead of discarding it in a reduced image. Idle-frame dark fringes beside
+skin and red fabric are softened without eroding the silhouette. The edited walk
+sheet is copied byte-for-byte, with no automatic outline or color processing.
+Original artwork remains unchanged. The source ground line at row 123 is aligned
+to the player's feet using the sprite offset.
+The character faces the direction of horizontal travel, stands idle when stopped,
+and walks at 55 logical pixels per second at his 70-pixel reference height.
+Walking speed scales with his displayed height, including room-specific size
+and perspective, so smaller characters cover less ground per walk cycle.
+Navigation and depth sorting use the feet.
+During the actual door movement (frame 38 at 4.36 seconds through the start of
+frame 43 at 5.11 seconds), he stops and holds the wide-eyed `jekic_03.png` pose.
+Normal idle and movement resume as soon as the door stops moving, before the
+remaining hold and effects finish. The glasses toggle remains usable throughout.

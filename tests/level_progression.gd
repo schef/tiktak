@@ -28,6 +28,8 @@ func _run() -> void:
 	_check(opening.loop_mode == Animation.LOOP_NONE, "Room opening must play only once")
 	_check(opening.track_get_key_count(0) == 56, "Room opening must include all 56 frames")
 	_check(is_equal_approx(opening.track_get_key_time(1, 0), 4.36), "Door sound must start when the door visibly opens")
+	_check(is_equal_approx(opening.track_get_key_time(2, 0), opening.track_get_key_time(0, 38)), "Reaction must start on the first opening frame")
+	_check(is_equal_approx(opening.track_get_key_time(2, 1), opening.track_get_key_time(0, 43)), "Reaction must stop on the first fully-open frame")
 
 	button.on_mouse_clicked.emit(button)
 	_check(button.get_animation() == button.ANIM.ON, "Button must stay on after activation")
@@ -47,7 +49,7 @@ func _run() -> void:
 
 	sphere.mouse_clicked = true
 	sphere.player_entered = true
-	sphere._check_animation()
+	sphere.complete_interaction()
 	_check(not sphere.mouse_clicked, "An interaction must consume its pending click")
 	_check(sphere.get_animation() == sphere.ANIM.MATERIALIZING, "Sphere click must materialize the glasses")
 	_check(not door.visible and not left_button.visible, "Materializing glasses must not reveal the room early")
@@ -125,6 +127,7 @@ func _run() -> void:
 	_check(current_scene.player.agent.target_position == destination, "Putting glasses on through the icon must not move the player")
 	left_button.on_mouse_clicked.emit(left_button)
 	_check(door.get_animation() == door.ANIM.OPENING, "Left button must open the door")
+	_check(current_scene.player.animation.current_animation != current_scene.player.ANIM.DOOR_REACTION, "Preparatory letters must not trigger the reaction")
 	await process_frame
 	door.animation.advance(0.2)
 	var opening_position: float = door.animation.current_animation_position
@@ -133,12 +136,26 @@ func _run() -> void:
 	left_button.on_mouse_clicked.emit(left_button)
 	_check(is_equal_approx(door.animation.current_animation_position, opening_position), "Repeated clicks must not restart opening")
 	_check(sphere.get_animation() == sphere.ANIM.TABLE, "Button must not restart the sphere while the door opens")
+	door.animation.advance(4.35 - door.animation.current_animation_position)
+	_check(door.get_node("Sprite2D").frame == 37, "Last preparatory frame must remain before the motion")
+	_check(current_scene.player.animation.current_animation != current_scene.player.ANIM.DOOR_REACTION, "Reaction must wait for actual door motion")
+	door.animation.advance(0.02)
+	_check(door.get_node("Sprite2D").frame == 38, "Door motion must begin on frame 38")
+	_check(current_scene.player.animation.current_animation == current_scene.player.ANIM.DOOR_REACTION, "Door motion must trigger the wide-eyed pose")
 	_click_glasses_icon()
 	_finish_glasses_animation()
 	_check(current_scene.stage == current_scene.Stage.DOOR_OPENING and not door.visible, "Removing glasses must hide but not reset an opening door")
+	_check(current_scene.player.sprite.frame == 2, "Glasses controls must preserve the reaction during opening")
+	door.animation.advance(5.10 - door.animation.current_animation_position)
+	_check(current_scene.player.animation.current_animation == current_scene.player.ANIM.DOOR_REACTION, "Reaction must cover the last moving door frame")
+	door.animation.advance(0.02)
+	_check(door.get_node("Sprite2D").frame == 43, "Frame 43 must be fully open")
+	_check(current_scene.player.animation.current_animation == current_scene.player.ANIM.IDLE, "Reaction must end immediately when door movement stops")
+	_check(current_scene.stage == current_scene.Stage.DOOR_OPENING, "Reaction must end before the remaining hold and effects finish")
 
 	door.animation.advance(door.animation.current_animation_length)
 	_check(door.get_animation() == door.ANIM.OPENED, "Door must finish opening")
+	_check(current_scene.player.animation.current_animation == current_scene.player.ANIM.IDLE, "Finishing the door animation must restore idle")
 	door.animation.advance(0)
 	_check(door.get_node("Sprite2D").frame == 55, "Open door must hold the GIF's final frame")
 	button.on_mouse_clicked.emit(button)

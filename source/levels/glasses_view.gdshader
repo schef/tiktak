@@ -15,7 +15,7 @@ float reflection_stroke(vec2 point, vec2 start, vec2 end, float width) {
 void fragment() {
 	vec4 scene_color = texture(screen_texture, SCREEN_UV);
 	vec3 color = scene_color.rgb * lens_tint.rgb;
-	vec2 viewport_size = vec2(1.0) / SCREEN_PIXEL_SIZE;
+	vec2 viewport_size = GLASSES_DESIGN_SIZE;
 	// Move the lens, not the room: uncovered pixels retain their original color.
 	vec2 pixel = glasses_pixel_coordinates(SCREEN_UV, viewport_size);
 	vec2 half_size = viewport_size * 0.5;

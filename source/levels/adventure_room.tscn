@@ -1,0 +1,128 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://source/levels/adventure_room.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://source/player/player.tscn" id="2_player"]
+[ext_resource type="Theme" path="res://source/levels/text_layer.tres" id="3_theme"]
+[ext_resource type="Shader" path="res://source/levels/glasses_view.gdshader" id="4_lens"]
+[ext_resource type="Texture2D" path="res://source/thing/sphere_table/glasses_materializing.png" id="5_icon"]
+[ext_resource type="AudioStream" path="res://resources/soundtrack/level_1/level_1_background.ogg" id="6_music"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glasses_icon"]
+atlas = ExtResource("5_icon")
+region = Rect2(66, 0, 11, 3)
+filter_clip = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_glasses_normal"]
+bg_color = Color(0.45, 0.5, 0.6, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.35, 0.55, 0.75)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_glasses_hover"]
+bg_color = Color(0.6, 0.6, 0.75, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.6, 0.95, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_glasses_worn"]
+bg_color = Color(0.55, 0.4, 0.75, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8, 0.65, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+anti_aliasing = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glasses"]
+resource_local_to_scene = true
+shader = ExtResource("4_lens")
+
+[node name="AdventureRoom" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_script")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+unique_name_in_owner = true
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+limit_left = 0
+limit_top = 0
+limit_right = 320
+limit_bottom = 200
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 103
+
+[node name="Label" type="Label" parent="CanvasLayer"]
+visible = false
+anchor_right = 1.0
+offset_left = 32.0
+offset_top = 6.0
+offset_right = -32.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme = ExtResource("3_theme")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 1
+
+[node name="GlassesView" type="CanvasLayer" parent="."]
+visible = false
+layer = 101
+
+[node name="Tint" type="ColorRect" parent="GlassesView"]
+material = SubResource("ShaderMaterial_glasses")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GlassesControls" type="CanvasLayer" parent="."]
+layer = 102
+
+[node name="GlassesToggle" type="Button" parent="GlassesControls"]
+visible = false
+texture_filter = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -32.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 24.0
+grow_horizontal = 0
+theme_override_constants/icon_max_width = 22
+theme_override_styles/normal = SubResource("StyleBox_glasses_normal")
+theme_override_styles/hover = SubResource("StyleBox_glasses_hover")
+theme_override_styles/pressed = SubResource("StyleBox_glasses_worn")
+theme_override_styles/hover_pressed = SubResource("StyleBox_glasses_worn")
+theme_override_styles/disabled = SubResource("StyleBox_glasses_normal")
+toggle_mode = true
+icon = SubResource("AtlasTexture_glasses_icon")
+icon_alignment = 1
+expand_icon = true
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_music")
+
+[node name="Things" type="Node2D" parent="."]
+y_sort_enabled = true
