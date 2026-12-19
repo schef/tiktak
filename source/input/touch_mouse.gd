@@ -21,6 +21,18 @@ func _ready() -> void:
 	_cursor.visible = false
 	_cursor.draw.connect(_draw_cursor)
 	_cursor.queue_redraw()
+	if OS.has_feature("web"):
+		# Godot's web pointermove listener also converts touch pointers to mouse
+		# motion. Stop that duplicate before it updates the engine's hover position;
+		# the separate touch events still drive our relative cursor normally.
+		JavaScriptBridge.eval("""
+			const canvas = document.getElementById("canvas");
+			window.addEventListener("pointermove", (event) => {
+				if (event.pointerType === "touch" && event.target === canvas) {
+					event.stopImmediatePropagation();
+				}
+			}, {capture: true});
+		""")
 
 
 func _input(event: InputEvent) -> void:

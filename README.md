@@ -41,6 +41,10 @@ at the cursor. Dragging alone does not click. This works in the title menu and
 the room; a physical mouse continues to use normal pointing.
 The small crosshair fades away when idle and reappears at the same position
 when you touch the screen again.
+The Web build filters duplicate touch-pointer mouse motion before Godot handles
+it, so dragging the relative cursor across buttons produces stable hover feedback.
+Room-object hover uses the same virtual-cursor hit testing as clicks, with one
+active target, rather than relying on physics picking's hardware mouse position.
 Small finger wobble during a tap leaves the cursor in place. A stationary
 press clicks on release, and small objects have a forgiving touch hit margin.
 
@@ -66,6 +70,7 @@ Run the touch-input regression checks with:
 
 ```sh
 godot --headless --path . --script tests/touch_mouse.gd
+godot --headless --path . --script tests/world_hover.gd
 godot --headless --path . --script tests/button_click.gd
 godot --headless --path . --script tests/level_progression.gd
 godot --headless --path . --script tests/resolution.gd
@@ -74,6 +79,17 @@ godot --headless --path . --script tests/room_travel.gd
 godot --headless --path . --script tests/interaction_approach.gd
 python -B -m unittest discover -s tests -p test_character_assets.py
 ```
+
+The browser touch-hover regression requires Playwright, pngjs, and Chromium. Run it
+against a served Web export (localhost or HTTPS):
+
+```sh
+NODE_PATH=/path/to/node_modules CHROMIUM=/usr/bin/chromium \
+  node tests/web_touch_hover.cjs http://127.0.0.1:8789/
+```
+
+It checks stable menu hover, continuous room-one wall-button descriptions, no
+activation while dragging, and exactly one activation from a subsequent tap.
 
 ## First-room artwork
 
@@ -103,7 +119,7 @@ The puzzle proceeds in order:
    The center stays undistorted.
 4. Press the newly revealed left button to play the door-opening sequence once.
 
-After collecting the glasses, a persistent glasses icon in the upper-right
+After collecting the glasses, a persistent glasses icon in the bottom-left inventory
 corner lets you take them off and put them back on. Removing them lowers the
 lens and hides the glasses-only details; putting them on raises it again.
 The icon stays above the lens effect and accepts mouse clicks or trackpad-style
@@ -128,12 +144,14 @@ and removes the lens tint.
 
 After solving the first room, click the open portal to walk to its entrance and
 transition to the lift station. The character arrives beside the upper-right
-portal; clicking that portal walks back to it and returns to room one. The solved
+portal; wearing the glasses reveals it, and clicking it walks back to room one. The solved
 puzzle and current glasses state are retained during the round trip. **New Game**
 resets them.
 
-`source/levels/level_second.tscn` uses the supplied `LiftStation_DoorOpen.png`,
-framed to show both decks with navigation on the upper platform.
+`source/levels/level_second.tscn` uses layers derived from `LiftStation_DoorOpen.png`,
+framed to show both decks with navigation on the upper platform. Regenerate them
+with `python scripts/prepare_lift_station.py`. The oval portal is raised by about
+three logical pixels; it and both decks' wall lettering share the moving glasses mask.
 The character uses a smaller base height of about 47 logical pixels in this room,
 with the same −10% to +10% perspective scaling across its floor. Shared character,
 HUD, glasses controls, and travel behavior live in `adventure_room.tscn` and
@@ -169,5 +187,7 @@ and perspective, so smaller characters cover less ground per walk cycle.
 Navigation and depth sorting use the feet.
 During the actual door movement (frame 38 at 4.36 seconds through the start of
 frame 43 at 5.11 seconds), he stops and holds the wide-eyed `jekic_03.png` pose.
-Normal idle and movement resume as soon as the door stops moving, before the
-remaining hold and effects finish. The glasses toggle remains usable throughout.
+The pose stays for two more seconds after the door stops moving, then normal idle
+and movement resume. The glasses toggle remains usable throughout.
+Frame-aligned glasses overlays follow every character pose and facing direction,
+appearing and disappearing as the lens passes his eyes.

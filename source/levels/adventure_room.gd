@@ -10,7 +10,7 @@ extends Node2D
 @onready var label: Label = $CanvasLayer/Label
 @onready var background_player: AudioStreamPlayer = $AudioStreamPlayer
 @onready var glasses_material: ShaderMaterial = $GlassesView/Tint.material
-@onready var glasses_toggle: Button = $GlassesControls/GlassesToggle
+@onready var glasses_toggle: Button = $GlassesControls/Inventory/GlassesToggle
 
 var glasses_owned := false
 var glasses_worn := false
@@ -20,6 +20,7 @@ var _exit_hovered := false
 var _pending_exit := false
 var _changing_room := false
 var _pending_thing: Thing
+var _hovered_thing: Thing
 
 func _ready() -> void:
 	SceneTransition.transition_finished.connect(_on_transition_finished)
@@ -36,6 +37,11 @@ func _ready() -> void:
 	background_player.play()
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(_hovered_thing):
+		if not _hovered_thing.is_visible_in_tree() or not _hovered_thing.player_detect_area.input_pickable:
+			_set_hover_target(null, false)
+	elif _exit_hovered and not _can_use_exit():
+		_set_hover_target(null, false)
 	if not is_instance_valid(_pending_thing):
 		_pending_thing = null
 	elif (
@@ -61,15 +67,43 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
-		var hovered := _can_use_exit() and exit_rect.has_point(point)
-		if hovered or _exit_hovered:
-			_on_mouse_over(exit_description if hovered else "")
-		_exit_hovered = hovered
+		if _can_use_exit() and exit_rect.has_point(point):
+			_set_hover_target(null, true)
+		else:
+			var hovered: Thing
+			var things := $Things.get_children()
+			things.reverse()
+			# Use the same coordinates, hit areas and priority as object clicks.
+			for thing in things:
+				if thing is Thing and thing._pointer_hits_area(event):
+					hovered = thing
+					break
+			_set_hover_target(hovered, false)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_cancel_pending_interaction()
 		var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
 		_pending_exit = _can_use_exit() and exit_rect.has_point(point)
 		player.set_destination(exit_position if _pending_exit else point)
+
+func _set_hover_target(thing: Thing, exit_hovered: bool) -> void:
+	if _hovered_thing == thing and _exit_hovered == exit_hovered:
+		return
+	if is_instance_valid(_hovered_thing):
+		_hovered_thing.set_pointer_hovered(false)
+	_hovered_thing = thing
+	_exit_hovered = exit_hovered
+	if is_instance_valid(thing):
+		thing.set_pointer_hovered(true)
+	else:
+		_refresh_hover_description()
+
+func _refresh_hover_description() -> void:
+	if _exit_hovered:
+		_on_mouse_over(exit_description)
+	elif is_instance_valid(_hovered_thing):
+		_on_mouse_over(_hovered_thing.description)
+	else:
+		_on_mouse_over()
 
 func _on_interaction_requested(thing: Thing) -> void:
 	_cancel_pending_interaction()
@@ -106,6 +140,7 @@ func _load_scene() -> void:
 	_restore_glasses(ThingState.glasses_owned, ThingState.glasses_worn)
 
 func _reset_glasses() -> void:
+	_set_hover_target(null, false)
 	_cancel_pending_interaction()
 	if _glasses_tween:
 		_glasses_tween.kill()
@@ -138,6 +173,7 @@ func _on_mouse_over(description = "") -> void:
 
 func _on_glasses_icon_mouse_entered() -> void:
 	_glasses_icon_hovered = true
+	_set_hover_target(null, false)
 	_on_mouse_over()
 
 func _on_glasses_icon_mouse_exited() -> void:
@@ -167,6 +203,7 @@ func _animate_glasses(wearing: bool) -> void:
 
 func _set_glasses_progress(progress: float) -> void:
 	glasses_material.set_shader_parameter("wear_progress", progress)
+	player.set_glasses_progress(progress)
 	_update_world_visibility()
 
 func _finish_glasses_change(wearing: bool) -> void:
@@ -177,7 +214,7 @@ func _finish_glasses_change(wearing: bool) -> void:
 	glasses_toggle.disabled = false
 	_on_glasses_changed()
 	_update_world_visibility()
-	_on_mouse_over()
+	_refresh_hover_description()
 
 func _on_glasses_changed() -> void:
 	pass

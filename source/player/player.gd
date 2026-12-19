@@ -4,6 +4,7 @@ extends CharacterBody2D
 @onready var agent: NavigationAgent2D = $NavigationAgent2D
 @onready var animation: AnimationPlayer = $AnimationPlayer
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var glasses: Sprite2D = $Glasses
 @onready var _base_sprite_scale: Vector2 = sprite.scale
 
 # Back and front edges of the first room's walkable floor, measured at the feet.
@@ -18,6 +19,8 @@ const ANIM := {
 
 const SPEED: float = 55.0
 const REFERENCE_SPRITE_SCALE: float = 70.0 / 114.0
+const GLASSES_IDLE = preload("res://source/player/jekic_glasses_idle.png")
+const GLASSES_WALK = preload("res://source/player/jekic_glasses_walk.png")
 var _door_reaction := false
 	
 func set_destination(destination: Vector2, stop_distance := 2.0):
@@ -53,6 +56,18 @@ func _update_perspective() -> void:
 	sprite.scale = _base_sprite_scale * lerpf(0.9, 1.1, depth)
 	# Keep ground covered per walk cycle proportional to the character's leg length.
 	agent.max_speed = SPEED * sprite.scale.y / REFERENCE_SPRITE_SCALE
+	# Match every source frame, including blinking, reaction, and mirrored walking.
+	glasses.texture = GLASSES_WALK if sprite.texture.resource_path.ends_with("jekic_walk.png") else GLASSES_IDLE
+	glasses.hframes = sprite.hframes
+	glasses.vframes = sprite.vframes
+	glasses.frame = sprite.frame
+	glasses.transform = sprite.transform
+	glasses.offset = sprite.offset
+	glasses.flip_h = sprite.flip_h
+	glasses.visible = sprite.visible
+
+func set_glasses_progress(progress: float) -> void:
+	glasses.material.set_shader_parameter("wear_progress", progress)
 
 func _physics_process(_delta):
 	if _door_reaction or agent.is_navigation_finished():

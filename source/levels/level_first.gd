@@ -19,14 +19,25 @@ enum Stage {
 }
 
 var stage := Stage.INITIAL
+var _door_reaction_tween: Tween
 
 func _ready() -> void:
-	door.opening_motion_changed.connect(player.set_door_reaction)
+	door.opening_motion_changed.connect(_on_door_motion_changed)
 	door.get_node("Sprite2D").material = reveal_material
 	left_button.get_node("Sprite2D").material = reveal_material
 	super._ready()
 	if ThingState.first_level["door_opened"]:
 		_restore_completed_room()
+
+func _on_door_motion_changed(active: bool) -> void:
+	if _door_reaction_tween:
+		_door_reaction_tween.kill()
+	if active:
+		player.set_door_reaction(true)
+	else:
+		_door_reaction_tween = create_tween()
+		_door_reaction_tween.tween_interval(2.0)
+		_door_reaction_tween.tween_callback(player.set_door_reaction.bind(false))
 
 func _can_use_exit() -> bool:
 	return stage == Stage.COMPLETE and glasses_worn and super._can_use_exit()
@@ -50,6 +61,8 @@ func _restore_completed_room() -> void:
 	_restore_glasses(true, ThingState.glasses_worn)
 
 func _load_scene() -> void:
+	if _door_reaction_tween:
+		_door_reaction_tween.kill()
 	player.set_door_reaction(false)
 	stage = Stage.INITIAL
 	button.toff()
@@ -118,7 +131,6 @@ func _on_animation_finished(thing, anim_name) -> void:
 			stage = Stage.COMPLETE
 			door.topened()
 			door.description = exit_description
-			player.set_door_reaction(false)
 			_update_world_visibility()
 			_save_room_state()
 	if thing.is_visible_in_tree() and thing.mouse_entered:

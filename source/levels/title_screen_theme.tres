@@ -1,55 +1,51 @@
-[gd_resource type="Theme" load_steps=6 format=3 uid="uid://bllqlcvw0hglk"]
+[gd_resource type="Theme" load_steps=7 format=3 uid="uid://bllqlcvw0hglk"]
 
 [ext_resource type="FontFile" uid="uid://dt1aqqm1dxgbt" path="res://resources/GravityRegular5.ttf" id="1_x3u20"]
+[ext_resource type="Texture2D" path="res://source/levels/pixel_status_panel.svg" id="2_panel"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f7rrv"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_f7rrv"]
+texture = ExtResource("2_panel")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
 draw_center = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.45098, 0.392157, 0.788235, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qvr04"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_qvr04"]
 content_margin_left = 6.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.254902, 0.286275, 0.352941, 0.470588)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-anti_aliasing = false
+texture = ExtResource("2_panel")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+modulate_color = Color(1.3, 1.3, 1.3, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_svy4n"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_svy4n"]
 content_margin_left = 10.0
 content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
-bg_color = Color(0.0666667, 0.0784314, 0.105882, 0.588235)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-shadow_color = Color(0, 0, 0, 0.705882)
+texture = ExtResource("2_panel")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+modulate_color = Color(0.8, 0.8, 0.9, 0.85)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ydxf4"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_ydxf4"]
 content_margin_left = 6.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0, 0, 0, 0.470588)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-shadow_color = Color(0, 0, 0, 0.705882)
-anti_aliasing = false
+texture = ExtResource("2_panel")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+modulate_color = Color(0.7, 0.55, 0.85, 1)
 
 [resource]
 default_font = ExtResource("1_x3u20")

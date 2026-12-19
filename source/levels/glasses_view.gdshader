@@ -9,7 +9,7 @@ float reflection_stroke(vec2 point, vec2 start, vec2 end, float width) {
 	vec2 direction = end - start;
 	float along = clamp(dot(point - start, direction) / dot(direction, direction), 0.0, 1.0);
 	float distance_to_stroke = length(point - start - along * direction);
-	return 1.0 - smoothstep(width, width + 0.75, distance_to_stroke);
+	return 1.0 - step(width, distance_to_stroke);
 }
 
 void fragment() {
@@ -22,19 +22,17 @@ void fragment() {
 	float edge_distance = rounded_lens_distance(pixel - half_size, half_size - vec2(2.5), corner_radius);
 
 	// Shade only the lens edge, leaving the central artwork crisp and unobstructed.
-	float inner_shadow = 1.0 - smoothstep(2.0, 14.0, -edge_distance);
+	float inner_shadow = floor((1.0 - smoothstep(2.0, 14.0, -edge_distance)) * 3.0) / 3.0;
 	color *= 1.0 - 0.4 * inner_shadow;
-	float outside_lens = smoothstep(-0.5, 0.75, edge_distance);
+	float outside_lens = step(0.0, edge_distance);
 	color = mix(color, vec3(0.015, 0.018, 0.03), outside_lens);
 
 	// A purple outer rim, a faint inner bevel, and a narrow reflected highlight.
-	float rim_glow = exp(-abs(edge_distance) * 0.4);
-	color += rim_color.rgb * rim_glow * 0.12;
-	float rim = 1.0 - smoothstep(0.5, 1.4, abs(edge_distance));
+	float rim = 1.0 - step(1.0, abs(edge_distance));
 	float lens_height = clamp(pixel.y / viewport_size.y, 0.0, 1.0);
-	float edge_light = 0.65 + 0.35 * abs(lens_height * 2.0 - 1.0);
+	float edge_light = 0.65 + 0.35 * step(0.5, abs(lens_height * 2.0 - 1.0));
 	color = mix(color, rim_color.rgb * edge_light, rim * 0.9);
-	float inner_bevel = 1.0 - smoothstep(0.25, 0.9, abs(edge_distance + 3.0));
+	float inner_bevel = 1.0 - step(0.5, abs(edge_distance + 3.0));
 	color = mix(color, vec3(0.55, 0.65, 1.0), inner_bevel * 0.4);
 
 	// Corner reflections sit away from the buttons, table, and door.
@@ -44,8 +42,8 @@ void fragment() {
 	float right_glint = reflection_stroke(right_pixel, vec2(9.0, 35.0), vec2(24.0, 15.0), 1.8);
 	float right_line = reflection_stroke(right_pixel, vec2(22.0, 17.0), vec2(28.0, 9.0), 0.5);
 	float reflection = max(max(left_glint * 0.65, left_line * 0.55), max(right_glint * 0.6, right_line * 0.5));
-	float inside_lens = 1.0 - smoothstep(-3.0, -1.0, edge_distance);
+	float inside_lens = 1.0 - step(-2.0, edge_distance);
 	color = mix(color, vec3(0.75, 0.92, 1.0), reflection * inside_lens);
-	float glasses_mask = 1.0 - smoothstep(2.0, 4.0, edge_distance);
+	float glasses_mask = 1.0 - step(3.0, edge_distance);
 	COLOR = vec4(mix(scene_color.rgb, color, glasses_mask), scene_color.a);
 }

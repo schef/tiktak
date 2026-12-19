@@ -1,24 +1,18 @@
-[gd_resource type="Theme" load_steps=3 format=3 uid="uid://b1rigvu0e7qkb"]
+[gd_resource type="Theme" load_steps=4 format=3 uid="uid://b1rigvu0e7qkb"]
 
 [ext_resource type="FontFile" uid="uid://dt1aqqm1dxgbt" path="res://resources/GravityRegular5.ttf" id="1_4bhx1"]
+[ext_resource type="Texture2D" path="res://source/levels/pixel_status_panel.svg" id="2_panel"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jioxg"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_jioxg"]
 content_margin_left = 6.0
 content_margin_right = 6.0
 content_margin_top = 3.0
 content_margin_bottom = 3.0
-bg_color = Color(0.035, 0.04, 0.07, 0.78)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.45, 0.8, 0.65)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-corner_detail = 20
-anti_aliasing = false
+texture = ExtResource("2_panel")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
 
 [resource]
 Label/colors/font_color = Color(0.415686, 0.745098, 0.188235, 1)

@@ -5,7 +5,7 @@ extends Node2D
 @onready var animation: AnimationPlayer = $AnimationPlayer
 @onready var sound: AudioStreamPlayer = $AudioStreamPlayer
 
-signal on_mouse_over
+signal on_mouse_over(description: String)
 signal on_mouse_clicked
 signal on_animation_finished
 signal on_interaction_requested(thing: Thing)
@@ -19,8 +19,6 @@ var mouse_entered = false
 var player_entered = false
 
 func _ready():
-	player_detect_area.mouse_entered.connect(_on_area2d_mouse_entered)
-	player_detect_area.mouse_exited.connect(_on_area2d_mouse_exited)
 	player_detect_area.area_entered.connect(_on_area2d_body_entered)
 	player_detect_area.area_exited.connect(_on_area2d_body_exited)
 	animation.animation_finished.connect(_on_animation_player_animation_finished)
@@ -40,7 +38,7 @@ func _unhandled_input(event):
 func get_interaction_position() -> Vector2:
 	return to_global(approach_offset)
 
-func _pointer_hits_area(event: InputEventMouseButton) -> bool:
+func _pointer_hits_area(event: InputEventMouse) -> bool:
 	if not player_detect_area.input_pickable or not player_detect_area.is_visible_in_tree():
 		return false
 	var shape := CircleShape2D.new()
@@ -57,13 +55,11 @@ func _pointer_hits_area(event: InputEventMouseButton) -> bool:
 			return true
 	return false
 
-func _on_area2d_mouse_entered():
-	mouse_entered = true
-	self.emit_signal("on_mouse_over", description)
-
-func _on_area2d_mouse_exited():
-	mouse_entered = false
-	self.emit_signal("on_mouse_over")
+func set_pointer_hovered(hovered: bool) -> void:
+	if mouse_entered == hovered:
+		return
+	mouse_entered = hovered
+	on_mouse_over.emit(description if hovered else "")
 
 func _on_area2d_body_entered(area2d: Area2D):
 	if area2d.name == "player_area":

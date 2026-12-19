@@ -82,8 +82,33 @@ def main():
     idle_sheet.save(OUTPUT / "jekic_idle.png", optimize=True)
     # The artist has fixed this sheet's outline; preserve that edit byte-for-byte.
     copyfile(walk_source, OUTPUT / "jekic_walk.png")
+    make_glasses_sheets()
     print(f"Prepared 3 idle frames and 20 walk frames at full source detail: {OUTPUT_FRAME_SIZE}.")
     print(f"Softened {idle_softened} idle edge pixels; copied the edited walk sheet without processing.")
+
+
+def make_glasses_sheets():
+    # Top-left of the frame at the eyes, measured in each original 80x128 cell.
+    idle_eyes = [(30, 21)] * 3
+    walk_eyes = [
+        (32, 21), (33, 22), (33, 23), (33, 23), (33, 22),
+        (33, 21), (33, 20), (32, 19), (32, 19), (32, 20),
+        (32, 21), (31, 22), (31, 23), (31, 23), (31, 22),
+        (31, 21), (31, 20), (32, 19), (32, 19), (32, 20),
+    ]
+    colors = {"#": (46, 22, 65, 255), "p": (185, 92, 221, 255),
+              "h": (241, 191, 255, 255)}
+    glasses = ["#####.#####..", "#hpp###hpp###", "#ppp#.#ppp#..",
+               ".###...###..."]
+    for name, eyes, columns, rows in [("idle", idle_eyes, 3, 1), ("walk", walk_eyes, 5, 4)]:
+        sheet = Image.new("RGBA", (80 * columns, 128 * rows))
+        for index, (eye_x, eye_y) in enumerate(eyes):
+            for y, row in enumerate(glasses):
+                for x, color in enumerate(row):
+                    if color in colors:
+                        sheet.putpixel((index % columns * 80 + eye_x + x,
+                                        index // columns * 128 + eye_y + y), colors[color])
+        sheet.save(OUTPUT / f"jekic_glasses_{name}.png", optimize=True)
 
 
 if __name__ == "__main__":

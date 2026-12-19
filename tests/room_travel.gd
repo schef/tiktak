@@ -62,6 +62,7 @@ func _run() -> void:
 	room._glasses_tween.custom_step(1.0)
 	room.left_button.on_mouse_clicked.emit(room.left_button)
 	room.door.animation.advance(9.0)
+	room._door_reaction_tween.custom_step(2.1)
 	_check(room.stage == room.Stage.COMPLETE, "Travel setup must solve the first room")
 	_check(state.first_level["door_opened"], "Completed puzzle must be remembered")
 
@@ -96,6 +97,12 @@ func _run() -> void:
 	_click(current_scene.glasses_toggle.get_global_rect().get_center())
 	await _wait_until(func(): return not current_scene.glasses_toggle.disabled, "Glasses toggle failed in the second room")
 	_check(not current_scene.glasses_worn, "Glasses must remain usable in the second room")
+	_check(is_zero_approx(current_scene.reveal_material.get_shader_parameter("wear_progress")), "Removing glasses must hide lift-station details")
+	_click(Vector2(233, 52))
+	_check(not current_scene._pending_exit, "Hidden return portal must not allow travel")
+	_click(current_scene.glasses_toggle.get_global_rect().get_center())
+	await _wait_until(func(): return not current_scene.glasses_toggle.disabled, "Glasses must reveal the return portal again")
+	_check(is_equal_approx(current_scene.reveal_material.get_shader_parameter("wear_progress"), 1.0), "Wearing glasses must reveal lift-station details")
 	current_scene.player.set_destination(Vector2(190, 92))
 	await _wait_until(func(): return current_scene.player.agent.is_navigation_finished(), "Second-room navigation failed")
 	room = current_scene
@@ -108,11 +115,9 @@ func _run() -> void:
 	_check(current_scene.stage == current_scene.Stage.COMPLETE, "Returning must preserve the solved puzzle")
 	_check(is_equal_approx(current_scene.player._base_sprite_scale.y * 114.0, 70.0), "Returning must restore the first room's character scale")
 	_check(current_scene.sphere_table.get_node("TableSprite").texture == current_scene.sphere_table.EMPTY_TABLE, "Collected glasses must stay collected")
-	_check(current_scene.glasses_owned and not current_scene.glasses_worn, "Returning must preserve the latest glasses state")
+	_check(current_scene.glasses_owned and current_scene.glasses_worn, "Returning must preserve the latest glasses state")
 	await create_timer(0.3).timeout
 	_check(scene_changes == 3, "Arriving near a doorway must not immediately trigger another transition")
-	_click(current_scene.glasses_toggle.get_global_rect().get_center())
-	await _wait_until(func(): return not current_scene.glasses_toggle.disabled, "Glasses failed after returning")
 	_check(current_scene.door.visible and current_scene.door.get_node("Sprite2D").frame == 55, "Open door must be restored without replaying its animation")
 
 	var changed: bool = await transition.change_scene_to_file("res://missing-room.tscn")

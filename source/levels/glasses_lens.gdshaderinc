@@ -8,7 +8,8 @@ uniform float wear_progress : hint_range(0.0, 1.0) = 0.0;
 vec2 glasses_pixel_coordinates(vec2 screen_uv, vec2 viewport_size) {
 	vec2 pixel = screen_uv * viewport_size;
 	pixel.y -= (1.0 - wear_progress) * (viewport_size.y + 8.0);
-	return pixel;
+	// Keep the moving frame and reveal masks on the same logical pixel grid.
+	return floor(pixel) + vec2(0.5);
 }
 
 float rounded_lens_distance(vec2 point, vec2 half_size, float radius) {
