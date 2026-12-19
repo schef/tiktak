@@ -1,10 +1,19 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://source/levels/adventure_room.tscn" id="1_base"]
 [ext_resource type="Texture2D" path="res://source/levels/lift_station_revealed.png" id="2_art"]
 [ext_resource type="Texture2D" path="res://source/levels/lift_station_unrevealed.png" id="3_base"]
 [ext_resource type="Script" path="res://source/levels/level_second.gd" id="4_script"]
 [ext_resource type="Shader" path="res://source/levels/glasses_reveal.gdshader" id="5_reveal"]
+[ext_resource type="Shader" path="res://source/levels/sliding_door.gdshader" id="6_door_shader"]
+[ext_resource type="Script" path="res://source/levels/sliding_door.gd" id="7_door_script"]
+[ext_resource type="Texture2D" path="res://source/levels/lift_station_door_mask.png" id="8_mask"]
+[ext_resource type="PackedScene" path="res://source/thing/turbolift.tscn" id="9_lift"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lift"]
+resource_local_to_scene = true
+shader = ExtResource("6_door_shader")
+shader_parameter/panel_mask = ExtResource("8_mask")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_reveal"]
 resource_local_to_scene = true
@@ -56,5 +65,18 @@ centered = false
 
 [node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
 navigation_polygon = SubResource("NavigationPolygon_upper_platform")
+
+[node name="LiftDoor" type="Sprite2D" parent="."]
+z_index = -1
+texture_filter = 1
+material = SubResource("ShaderMaterial_lift")
+position = Vector2(26.666666, 0)
+scale = Vector2(0.18416206, 0.18416206)
+texture = ExtResource("3_base")
+centered = false
+script = ExtResource("7_door_script")
+
+[node name="Turbolift" parent="Things" instance=ExtResource("9_lift")]
+position = Vector2(160, 60)
 
 [editable path="Player"]

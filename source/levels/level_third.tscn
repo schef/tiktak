@@ -1,0 +1,79 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://source/levels/adventure_room.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://source/levels/turbolift_interior.png" id="2_art"]
+[ext_resource type="Script" path="res://source/levels/level_third.gd" id="3_script"]
+[ext_resource type="Shader" path="res://source/levels/sliding_door.gdshader" id="4_shader"]
+[ext_resource type="Script" path="res://source/levels/sliding_door.gd" id="5_door_script"]
+[ext_resource type="Texture2D" path="res://source/levels/turbolift_door_mask.png" id="6_mask"]
+[ext_resource type="PackedScene" path="res://source/thing/turbolift.tscn" id="7_lift"]
+[ext_resource type="Script" path="res://source/player/cabin_player.gd" id="8_player"]
+[ext_resource type="Texture2D" path="res://source/player/jekic_cabin_rear.png" id="9_pose"]
+[ext_resource type="PackedScene" path="res://source/thing/keith/keith.tscn" id="10_keith"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_door"]
+resource_local_to_scene = true
+shader = ExtResource("4_shader")
+shader_parameter/panel_mask = ExtResource("6_mask")
+shader_parameter/seam = Vector2(0.268, 0.294)
+shader_parameter/travel = 0.2
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_floor"]
+vertices = PackedVector2Array(78, 174, 139, 153, 163, 169, 193, 196, 58, 196)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3, 4)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(78, 174, 139, 153, 163, 169, 193, 196, 58, 196)])
+
+[node name="TurboliftInterior" instance=ExtResource("1_base")]
+script = ExtResource("3_script")
+
+[node name="Player" parent="." index="0"]
+position = Vector2(119, 183)
+script = ExtResource("8_player")
+perspective_y_range = Vector2(153, 196)
+
+[node name="Sprite2D" parent="Player" index="0"]
+scale = Vector2(0.17715814, 0.17715814)
+texture = ExtResource("9_pose")
+offset = Vector2(-101, -724)
+hframes = 1
+
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -3
+offset_right = 320.0
+offset_bottom = 200.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="RoomArtwork" type="Sprite2D" parent="."]
+z_index = -2
+texture_filter = 1
+position = Vector2(26.666666, 0)
+scale = Vector2(0.18416206, 0.18416206)
+texture = ExtResource("2_art")
+centered = false
+
+[node name="LiftDoor" type="Sprite2D" parent="."]
+z_index = -1
+texture_filter = 1
+material = SubResource("ShaderMaterial_door")
+position = Vector2(26.666666, 0)
+scale = Vector2(0.18416206, 0.18416206)
+texture = ExtResource("2_art")
+centered = false
+script = ExtResource("5_door_script")
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_floor")
+
+[node name="Turbolift" parent="Things" instance=ExtResource("7_lift")]
+position = Vector2(101, 100)
+approach_offset = Vector2(10, 71)
+
+[node name="PlayerDetectArea" parent="Things/Turbolift" index="0"]
+scale = Vector2(2.4, 3.2)
+
+[node name="Keith" parent="Things" instance=ExtResource("10_keith")]
+position = Vector2(164.8, 193)
+
+[editable path="Player"]
+[editable path="Things/Turbolift"]

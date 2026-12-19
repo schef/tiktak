@@ -43,7 +43,7 @@ func _ready():
 	agent.avoidance_enabled = true
 	agent.velocity_computed.connect(_on_agent_velocity_computed)
 	agent.navigation_finished.connect(_on_agent_navigation_finished)
-	animation.play(ANIM.IDLE)
+	_update_animation()
 	_update_perspective()
 
 func _process(_delta):

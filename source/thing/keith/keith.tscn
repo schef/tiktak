@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://source/thing/keith/keith.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://source/thing/keith/keith.png" id="2_art"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(30, 138)
+
+[node name="Keith" type="Node2D"]
+script = ExtResource("1_script")
+use_approach_point = true
+approach_offset = Vector2(-24, -6)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_art")
+scale = Vector2(0.18416206, 0.18416206)
+centered = false
+offset = Vector2(-118, -790)
+
+[node name="PlayerDetectArea" type="Area2D" parent="."]
+position = Vector2(-1, -70)
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerDetectArea"]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]

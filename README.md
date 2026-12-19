@@ -164,6 +164,24 @@ portal; wearing the glasses reveals it, and clicking it walks back to room one. 
 puzzle and current glasses state are retained during the round trip. **New Game**
 resets them.
 
+The central upper-platform turbolift leads to a third room using the supplied
+interior artwork. Its sliding panels open automatically when Jekic comes close
+and close when he walks away. Click the lift to approach and enter; the interior
+starts with open doors, then closes them after the transition. Clicking the
+interior doorway walks back to it, opens it, and returns to the station. The lift
+works with or without glasses and preserves inventory and puzzle progress.
+Jekic uses the supplied rear-view pose inside the cabin, at the reference image's
+size and floor position (about 134 logical pixels tall). This single-frame pose
+stays rear-facing during navigation; the other rooms retain their walking sheets.
+Regenerate the transparent pose with `python scripts/prepare_cabin_character.py`
+(requires Pillow, NumPy, and OpenCV).
+Keith, the lift technician, stands beside the cabin controls as a separate
+depth-sorted character layer. Hovering him shows his name. Regenerate his sprite
+with `python scripts/prepare_keith.py` using the same image-processing dependencies.
+Door-panel masks can be regenerated with `python scripts/prepare_turbolift.py`.
+Run `godot --headless --path . --script tests/turbolift.gd` to check the round trip
+and proximity/arrival animations.
+
 `source/levels/level_second.tscn` uses layers derived from `LiftStation_DoorOpen.png`,
 framed to show both decks with navigation on the upper platform. Regenerate them
 with `python scripts/prepare_lift_station.py`. The oval portal is raised by about
