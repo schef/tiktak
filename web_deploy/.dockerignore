@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!app.py
+!dashboard.html
+!godot
+!runtime/**
+!templates/**

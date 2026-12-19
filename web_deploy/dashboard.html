@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiktak deployments</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { max-width: 900px; margin: 40px auto; padding: 0 20px; background: #10101b; color: #edeaf8; }
+    section { border: 1px solid #625088; padding: 20px; margin: 20px 0; border-radius: 8px; }
+    h1 { color: #c4a4ff; } a { color: #c4a4ff; }
+    button { background: #b69ae8; color: #161020; border: 0; padding: 14px 22px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    pre { max-height: 480px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+    code { overflow-wrap: anywhere; } #error { color: #ffabb7; }
+  </style>
+</head>
+<body>
+  <h1>Tiktak deployments</h1>
+  <p>Build and publish the latest <code>schef/tiktak · main</code>.</p>
+  <section>
+    <h2>Currently deployed</h2>
+    <p><code id="deployed">Loading…</code></p>
+    <p id="deployed-time"></p>
+    <a href="/tiktak/" target="_blank" rel="noopener">Open the game ↗</a>
+  </section>
+  <section>
+    <button id="update" disabled>Update to latest</button>
+    <p>Status: <strong id="phase" aria-live="polite">Loading…</strong></p>
+    <p id="latest"></p>
+    <p id="error" role="alert"></p>
+    <p>Fetch → import → Web export → publish. The current game stays live during the build.</p>
+  </section>
+  <section><h2>Latest build log</h2><pre id="log">No builds yet.</pre></section>
+  <script>
+    const button = document.getElementById('update');
+    let posting = false;
+    async function refresh() {
+      try {
+        const response = await fetch('status', {cache: 'no-store'});
+        if (!response.ok) throw new Error('Unable to read status. Try reloading the dashboard.');
+        const state = await response.json();
+        document.getElementById('deployed').textContent = state.deployed?.sha || 'Existing release — not yet tracked by this dashboard';
+        document.getElementById('deployed-time').textContent = state.deployed ? 'Published ' + new Date(state.deployed.deployed_at).toLocaleString() : '';
+        document.getElementById('phase').textContent = state.phase;
+        document.getElementById('latest').textContent = state.latest ? 'Last fetched: ' + state.latest.sha.slice(0, 12) + ' — ' + state.latest.subject : '';
+        document.getElementById('error').textContent = state.error || '';
+        document.getElementById('log').textContent = state.log || 'No builds yet.';
+        button.disabled = state.running || posting;
+      } catch (error) {
+        document.getElementById('error').textContent = error.message;
+        button.disabled = true;
+      }
+    }
+    button.addEventListener('click', async () => {
+      posting = true;
+      button.disabled = true;
+      try {
+        const response = await fetch('update', {method: 'POST', headers: {'X-CSRF-Token': '__CSRF__'}});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+      } catch (error) {
+        document.getElementById('error').textContent = error.message;
+      } finally {
+        posting = false;
+      }
+      await refresh();
+    });
+    refresh();
+    setInterval(refresh, 2000);
+  </script>
+</body>
+</html>
