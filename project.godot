@@ -17,7 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Tiktak"
 run/main_scene="res://source/levels/title_screen.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
-config/icon="res://resources/icon.svg"
+config/icon="res://resources/tiktak_app_icon.png"
 
 [autoload]
 

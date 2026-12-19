@@ -59,6 +59,22 @@ The Web preset uses single-threaded WebAssembly and a web-only Compatibility
 renderer override. Serve the complete `export/web/` directory over HTTPS (or
 localhost for development); opening `index.html` directly does not work.
 
+The Web preset includes a Progressive Web App manifest, app icons, and a service
+worker. Once that build is published, Chrome/Chromium can install **Tiktak** from
+the address-bar install icon or browser menu; Android offers **Install app** or
+**Add to Home screen**. The app opens in a standalone window. The deployment
+dashboard keeps its identity and launch URL at `/tiktak/`, checks online for the
+current release on launch, and supports offline launch after the game is cached.
+Rebuild the updater container with the current `web_deploy/` files before
+publishing PWA exports through it. See `web_deploy/README.md`.
+
+The installation regression uses Playwright and a persistent Chromium profile:
+
+```sh
+NODE_PATH=/path/to/node_modules CHROMIUM=/usr/bin/chromium \
+  node tests/web_pwa.cjs https://pitfarcenim.scifidelityorchestra.com/tiktak/
+```
+
 The deployed files are on `schef@10.9.0.1` in
 `~/projects/http_server_files/tiktak/`, served by the existing `http_server`
 container. The `sidecar_nginx_proxy` routes `/tiktak/` to that directory through

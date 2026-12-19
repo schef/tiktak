@@ -2,6 +2,7 @@
 !Dockerfile
 !app.py
 !dashboard.html
+!service-worker.js
 !godot
 !runtime/**
 !templates/**

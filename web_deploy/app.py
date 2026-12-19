@@ -13,6 +13,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DATA = Path("/data")
+APP_DIR = Path(__file__).resolve().parent
 PUBLISH = Path("/publish")
 REPO = DATA / "repository"
 PUBLIC_URL = os.environ["PUBLIC_URL"]
@@ -77,6 +78,21 @@ def publish(export, commit):
         html = (staging / "index.html").read_text()
         if "<head>" not in html:
             raise RuntimeError("Unexpected HTML export: missing <head>")
+        manifest_path = staging / "index.manifest.json"
+        if manifest_path.exists():
+            manifest = json.loads(manifest_path.read_text())
+            # Installed apps must launch the current release, not the immutable
+            # asset directory from the day they were installed.
+            manifest.update(id=GAME_PATH, start_url=GAME_PATH, scope=GAME_PATH,
+                            short_name="Tiktak", theme_color="#171222")
+            manifest_path.write_text(json.dumps(manifest))
+            html, count = re.subn(r'("serviceWorker"\s*:\s*)"[^"]*"',
+                                 lambda match: match[1] + json.dumps(GAME_PATH + "service-worker.js"), html)
+            if count != 1:
+                raise RuntimeError("Unexpected Godot service-worker configuration")
+            worker = PUBLISH / ".service-worker-next.js"
+            worker.write_text((APP_DIR / "service-worker.js").read_text())
+            worker.replace(PUBLISH / "service-worker.js")
         metadata = {**commit, "deployed_at": now(), "release": release_id}
         # Only controlled SHA/date/release identifiers go into the HTML marker.
         marker = json.dumps({k: metadata[k] for k in ["sha", "deployed_at", "release"]})
@@ -154,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, '{"ok":true}')
             return
         if self.path == ADMIN_PATH:
-            html = Path("/app/dashboard.html").read_text().replace("__CSRF__", CSRF)
+            html = (APP_DIR / "dashboard.html").read_text().replace("__CSRF__", CSRF)
             self.respond(200, html, "text/html; charset=utf-8")
         elif self.path == ADMIN_PATH + "status":
             with LOCK:

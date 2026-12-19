@@ -7,6 +7,10 @@ It fetches `main`, checks out the fetched commit in its own
 checkout, imports with Godot 4.8, exports Web, and publishes versioned assets.
 Only the root index is atomically replaced, so a failed build keeps the old game.
 Old releases are retained so open browser tabs can finish loading their assets.
+PWA manifests keep a stable `/tiktak/` app identity and launch URL across releases.
+The root service worker checks for the current launch page online, caches versioned
+assets, and falls back to cached content offline. Rebuild the updater container
+when changing `service-worker.js` or publication logic.
 
 ## Install / rebuild
 

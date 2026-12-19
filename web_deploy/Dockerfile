@@ -7,7 +7,7 @@ COPY godot /usr/local/bin/godot
 RUN chmod +x /usr/local/bin/godot /opt/godot/godot /opt/godot/lib/ld-linux-x86-64.so.2 \
     && godot --headless --version
 WORKDIR /app
-COPY app.py dashboard.html /app/
+COPY app.py dashboard.html service-worker.js /app/
 ENV HOME=/data PYTHONUNBUFFERED=1
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
