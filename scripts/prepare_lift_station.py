@@ -18,14 +18,15 @@ letters = [
     (844, 755, 872, 790), (900, 750, 937, 787), (1352, 755, 1379, 790),
 ]
 portal = (1015, 155, 1218, 431)
+wall_button = (1210, 205, 1250, 245)
 
 
-def erase_wall_detail(box):
+def erase_wall_detail(box, wall):
     left, top, right, bottom = box
     for y in range(top, bottom):
         # Sample undisturbed wall (or the floor trim beside the portal) per row.
-        a = source.getpixel((left - 8, y))
-        b = source.getpixel((1250 if box == portal else right + 8, y))
+        a = wall.getpixel((left - 8, y))
+        b = wall.getpixel((1250 if box == portal else right + 8, y))
         for x in range(left, right):
             if box == portal and x >= 1210 and 205 <= y < 245:
                 continue
@@ -34,7 +35,7 @@ def erase_wall_detail(box):
 
 
 for box in [*letters, portal]:
-    erase_wall_detail(box)
+    erase_wall_detail(box, source)
 revealed = base.copy()
 for box in letters:
     revealed.paste(source.crop(box), box[:2])
@@ -49,5 +50,7 @@ for y in range(top, bottom):
         # rather than moving upward with the oval frame.
         if color[0] < 195 and y < 419:
             revealed.putpixel((x, y - 16), color)
+# The revealed artwork keeps the button in place. Sample the wall with the portal removed.
+erase_wall_detail(wall_button, base)
 base.save(ROOT / "lift_station_unrevealed.png", optimize=True)
 revealed.save(ROOT / "lift_station_revealed.png", optimize=True)
