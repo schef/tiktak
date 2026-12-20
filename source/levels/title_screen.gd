@@ -34,4 +34,4 @@ func _on_mouse_pressed():
 	$AudioStreamPlayerFlyBy.stop()
 	button_sound.stop()
 	animation.stop()
-	SceneTransition.change_scene_to_file("res://source/levels/level_first.tscn")
+	SceneTransition.change_scene_to_file("res://source/levels/intro.tscn")

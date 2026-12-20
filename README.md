@@ -34,6 +34,11 @@ centered at 2× scale within the logical layout.
 Play at **https://pitfarcenim.scifidelityorchestra.com/tiktak/**.
 Click **New Game**, then click to move and interact with objects. Browser audio
 starts after the first click.
+New Game first plays the nine-second bedroom/abduction intro, then fades into
+level one automatically. Click, tap, or press Enter to skip. The full artwork is
+shown without cropping. `python scripts/prepare_intro.py` regenerates its Godot
+Theora video from the supplied GIF (requires FFmpeg); it streams instead of
+loading hundreds of full-room textures at once.
 
 On a touchscreen, controls work like a trackpad: drag anywhere to move the
 visible cursor, lift your finger to reposition it, and tap anywhere to click

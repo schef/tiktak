@@ -65,6 +65,11 @@ const { PNG } = require('pngjs');
     }
     await page.touchscreen.tap(900, 550);
     await page.waitForTimeout(2500);
+    if (await page.evaluate(() => window.audioStarts.some(duration => Math.abs(duration - 52.363625) < 0.01))) {
+      throw new Error('New Game must show the intro before starting level one');
+    }
+    await page.touchscreen.tap(900, 550);
+    await page.waitForTimeout(2500);
     const levelStarts = await page.evaluate(() =>
       window.audioStarts.filter(duration => Math.abs(duration - 52.363625) < 0.01).length);
     if (levelStarts !== 1) throw new Error('A tap must activate New Game exactly once');
