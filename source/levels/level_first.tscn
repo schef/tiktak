@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://gf25utx8386y"]
+[gd_scene load_steps=15 format=3 uid="uid://gf25utx8386y"]
 
 [ext_resource type="Script" path="res://source/levels/level_first.gd" id="1_ga5ux"]
 [ext_resource type="Texture2D" path="res://source/levels/room_first_opening.png" id="2_5yhv5"]
@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" path="res://source/levels/room_first_unrevealed.png" id="10_unrevealed"]
 [ext_resource type="PackedScene" path="res://source/levels/left_wall_button.tscn" id="11_left_button"]
 [ext_resource type="Shader" path="res://source/levels/glasses_reveal.gdshader" id="14_glasses_reveal"]
+[ext_resource type="Texture2D" path="res://source/player/jekic_arrival.png" id="15_arrival"]
+[ext_resource type="Script" path="res://source/player/arrival_pose.gd" id="16_arrival_script"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glasses_reveal"]
 resource_local_to_scene = true
@@ -30,6 +32,15 @@ exit_description = "Go to the lift station"
 
 [node name="Player" parent="." index="0"]
 position = Vector2(236, 170)
+
+[node name="ArrivalPose" type="Sprite2D" parent="Player"]
+visible = false
+texture_filter = 1
+texture = ExtResource("15_arrival")
+centered = false
+offset = Vector2(-150, -60)
+scale = Vector2(0.27, 0.27)
+script = ExtResource("16_arrival_script")
 
 [node name="UnrevealedRoom" type="Sprite2D" parent="."]
 z_index = -2

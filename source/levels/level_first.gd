@@ -5,6 +5,7 @@ extends "res://source/levels/adventure_room.gd"
 @onready var left_button: Thing = $Things/LeftWallButton
 @onready var sphere_table: SphereTable = $Things/SphereTable
 @onready var reveal_material: ShaderMaterial = $RoomArtwork.material
+@onready var arrival = $Player/ArrivalPose
 
 enum Stage {
 	INITIAL,
@@ -28,6 +29,20 @@ func _ready() -> void:
 	super._ready()
 	if ThingState.first_level["door_opened"]:
 		_restore_completed_room()
+	elif ThingState.play_arrival:
+		arrival.prepare(player)
+		if not SceneTransition.is_changing:
+			arrival.play()
+	ThingState.play_arrival = false
+
+func _input(_event: InputEvent) -> void:
+	if arrival.active:
+		get_viewport().set_input_as_handled()
+
+func _on_transition_finished(success: bool) -> void:
+	super._on_transition_finished(success)
+	if success and arrival.active:
+		arrival.play()
 
 func _on_door_motion_changed(active: bool) -> void:
 	if _door_reaction_tween:
@@ -61,6 +76,7 @@ func _restore_completed_room() -> void:
 	_restore_glasses(true, ThingState.glasses_worn)
 
 func _load_scene() -> void:
+	arrival.cancel()
 	if _door_reaction_tween:
 		_door_reaction_tween.kill()
 	player.set_door_reaction(false)
@@ -73,6 +89,8 @@ func _load_scene() -> void:
 	_reset_glasses()
 
 func _on_mouse_clicked(thing) -> void:
+	if arrival.active:
+		return
 	match stage:
 		Stage.INITIAL:
 			if thing == button:

@@ -39,6 +39,11 @@ level one automatically. Click, tap, or press Enter to skip. The full artwork is
 shown without cropping. `python scripts/prepare_intro.py` regenerates its Godot
 Theora video from the supplied GIF (requires FFmpeg); it streams instead of
 loading hundreds of full-room textures at once.
+On arriving in level one, Jekic briefly floats in the suspended cutscene pose,
+turns upright, and settles at the usual starting position before controls unlock.
+This arrival plays only after the intro, including when it is skipped; returning
+from another room does not replay it. Regenerate the pose with
+`python scripts/prepare_arrival_pose.py` (Pillow).
 
 On a touchscreen, controls work like a trackpad: drag anywhere to move the
 visible cursor, lift your finger to reposition it, and tap anywhere to click

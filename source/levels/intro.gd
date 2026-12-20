@@ -26,7 +26,9 @@ func _continue_to_game() -> void:
 		return
 	_leaving = true
 	$Movie.paused = true
+	ThingState.play_arrival = true
 	var changed: bool = await SceneTransition.change_scene_to_file("res://source/levels/level_first.tscn")
 	if not changed:
+		ThingState.play_arrival = false
 		_leaving = false
 		$Prompt.text = "Click or tap to retry"
