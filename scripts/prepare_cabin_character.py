@@ -1,4 +1,4 @@
-"""Extract the supplied rear-view pose without baking the cabin into the sprite."""
+"""Prepare Jekic's cabin animation; retain the extraction helper for source artwork."""
 
 from pathlib import Path
 import cv2
@@ -6,29 +6,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-JEKIC_OUTLINE = [
-    (465, 275), (470, 293), (488, 301), (493, 294), (490, 283),
-    (504, 283), (518, 290), (526, 300), (539, 306), (548, 323),
-    (546, 339), (550, 347), (541, 371), (532, 379), (530, 393),
-    (548, 392), (546, 413), (576, 425), (585, 445), (598, 500),
-    (596, 541), (590, 557), (577, 580), (557, 603), (544, 627),
-    (543, 665), (551, 697), (555, 744), (569, 782), (581, 823),
-    (582, 873), (586, 919), (587, 945), (594, 953), (593, 966),
-    (586, 975), (572, 977), (548, 970), (531, 958), (523, 947),
-    (526, 934), (545, 929), (543, 902), (530, 869), (515, 834),
-    (509, 803), (503, 779), (491, 754), (482, 720), (480, 683),
-    (475, 699), (477, 743), (476, 788), (476, 830), (473, 875),
-    (476, 924), (478, 953), (490, 965), (498, 973), (497, 987),
-    (486, 997), (470, 1000), (442, 995), (417, 986), (406, 976),
-    (404, 963), (412, 956), (428, 958), (446, 950), (449, 933),
-    (447, 909), (444, 885), (449, 856), (445, 828), (439, 784),
-    (435, 743), (432, 707), (430, 672), (425, 652), (427, 622),
-    (424, 599), (426, 574), (430, 550), (417, 540), (418, 519),
-    (422, 495), (424, 465), (431, 445), (447, 431), (467, 423),
-    (460, 406), (481, 400), (480, 388), (466, 374), (460, 356),
-    (452, 361), (446, 350), (446, 340), (454, 336), (444, 330),
-    (438, 334), (441, 322), (449, 307), (449, 294), (457, 302), (462, 294),
-]
 
 
 def extract_pose(source_path, output_path, outline, crop, holes=(), opaque_regions=()):
@@ -62,6 +39,5 @@ def extract_pose(source_path, output_path, outline, crop, holes=(), opaque_regio
 
 
 if __name__ == "__main__":
-    extract_pose(ROOT / "resources/art/jekic/rear_cabin_reference.jpeg",
-                 ROOT / "source/player/jekic_cabin_rear.png", JEKIC_OUTLINE,
-                 (400, 270, 605, 1002), [[(558, 541), (563, 553), (547, 580), (550, 559)]])
+    from prepare_pixel_animations import pack_animation
+    pack_animation(ROOT / "resources/art/jekic/Jekic.gif", ROOT / "source/player/jekic_cabin_rear.png")

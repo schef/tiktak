@@ -32,10 +32,11 @@ script = ExtResource("8_player")
 perspective_y_range = Vector2(153, 196)
 
 [node name="Sprite2D" parent="Player" index="0"]
-scale = Vector2(0.17715814, 0.17715814)
+scale = Vector2(0.17642809, 0.17642809)
 texture = ExtResource("9_pose")
-offset = Vector2(-101, -724)
-hframes = 1
+offset = Vector2(-224, -776)
+hframes = 15
+vframes = 8
 
 [node name="Backdrop" type="ColorRect" parent="."]
 z_index = -3

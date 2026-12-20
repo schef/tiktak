@@ -170,14 +170,17 @@ and close when he walks away. Click the lift to approach and enter; the interior
 starts with open doors, then closes them after the transition. Clicking the
 interior doorway walks back to it, opens it, and returns to the station. The lift
 works with or without glasses and preserves inventory and puzzle progress.
-Jekic uses the supplied rear-view pose inside the cabin, at the reference image's
-size and floor position (about 134 logical pixels tall). This single-frame pose
-stays rear-facing during navigation; the other rooms retain their walking sheets.
-Regenerate the transparent pose with `python scripts/prepare_cabin_character.py`
-(requires Pillow, NumPy, and OpenCV).
+Jekic uses the rear-view pixel animation inside the cabin, at the reference image's
+size and floor position (about 134 logical pixels tall). The other rooms retain
+their walking sheets.
 Keith, the lift technician, stands beside the cabin controls as a separate
 depth-sorted character layer. Hovering him shows his name. Regenerate his sprite
 with `python scripts/prepare_keith.py` using the same image-processing dependencies.
+Both cabin animations loop all 120 supplied frames at 20 FPS (six seconds).
+Regenerate both sheets with `python scripts/prepare_pixel_animations.py` (Pillow).
+The originals are `resources/art/jekic/Jekic.gif` and `resources/art/keith/Keith.gif`.
+Their transparency and full-resolution frames are preserved without background
+removal. The 15×8 layout keeps each texture below 8192 pixels in either dimension.
 Door-panel masks can be regenerated with `python scripts/prepare_turbolift.py`.
 Run `godot --headless --path . --script tests/turbolift.gd` to check the round trip
 and proximity/arrival animations.
